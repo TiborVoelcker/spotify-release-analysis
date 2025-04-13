@@ -95,6 +95,8 @@ def get_show_release_dates(show_id: str, *, last_n: int | None = None) -> pd.Ser
     params = {"limit": const.API_MAX_LIMIT}
     resp_data = _api_client.get(f"/shows/{show_id}/episodes", params=params).json()
 
+    total = resp_data["total"]
+
     release_dates = []
     while True:
         release_dates += [
@@ -109,5 +111,7 @@ def get_show_release_dates(show_id: str, *, last_n: int | None = None) -> pd.Ser
 
     release_dates = pd.to_datetime(release_dates).sort_values()
     release_dates = pd.Series(release_dates)
+
+    release_dates.attrs.update(total_episodes=total)
 
     return release_dates

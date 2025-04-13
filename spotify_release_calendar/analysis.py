@@ -8,9 +8,17 @@ from . import const
 
 def basic_stats(release_dates: pd.Series) -> None:
     """Print basic stats about the releases."""
-    click.echo(f"Total episodes: {len(release_dates)}")
-    click.echo(f"First episode:  {release_dates.iloc[0]:%x}")
-    click.echo(f"Last episodee:  {release_dates.iloc[-1]:%x}")
+    total_episodes = release_dates.attrs.get("total_episodes") or len(release_dates)
+    if total_episodes == len(release_dates):
+        click.echo(f"Total episodes: {total_episodes}")
+    else:
+        click.echo(
+            f"Total episodes: {total_episodes} "
+            f"(only retrieved last {len(release_dates)})",
+        )
+
+    click.echo(f"First retrieved episode:  {release_dates.iloc[0]:%x}")
+    click.echo(f"Last retrieved episodee:  {release_dates.iloc[-1]:%x}")
 
     click.echo("")
 
