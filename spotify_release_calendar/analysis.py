@@ -6,16 +6,26 @@ import pandas as pd
 from . import const
 
 
+def basic_stats(release_dates: pd.Series) -> None:
+    """Print basic stats about the releases."""
+    click.echo(f"Total episodes: {len(release_dates)}")
+    click.echo(f"First episode:  {release_dates.iloc[0]:%x}")
+    click.echo(f"Last episodee:  {release_dates.iloc[-1]:%x}")
+
+    click.echo("")
+
+
 def avg_interval(release_dates: pd.Series) -> None:
     """Print the average days between releases."""
     interval_days = release_dates.diff().dt.days
     click.echo(f"Avg. interval: {interval_days.mean():.2f} days")
 
+    click.echo("")
+
 
 def weekdays(release_dates: pd.Series) -> None:
     """Show stats on which weekday new episodes are released."""
     weekdays = release_dates.groupby(release_dates.dt.weekday).nunique()
-    weekdays = weekdays / weekdays.sum()
 
     click.echo("Release days:")
     for day, freq in weekdays.sort_index().items():
@@ -26,3 +36,5 @@ def weekdays(release_dates: pd.Series) -> None:
             f" {day_name:{const.MAX_DAY_LENGTH + 1}} "
             f"{bar:{const.LINE_LENGTH}} {freq:5.1%}",
         )
+
+    click.echo("")

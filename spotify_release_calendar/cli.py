@@ -3,7 +3,7 @@
 import click
 import questionary
 
-from spotify_release_calendar.analysis import avg_interval, weekdays
+from spotify_release_calendar.analysis import avg_interval, basic_stats, weekdays
 from spotify_release_calendar.api import get_show_release_dates, search_show
 
 
@@ -26,6 +26,7 @@ def cli(query: str) -> None:
 
     release_dates = get_show_release_dates(show_id)
 
+    basic_stats(release_dates)
     avg_interval(release_dates)
     weekdays(release_dates)
 
