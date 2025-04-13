@@ -6,33 +6,34 @@ import pandas as pd
 from . import const
 
 
-def basic_stats(release_dates: pd.Series) -> None:
+def basic_stats(episode_info: pd.DataFrame) -> None:
     """Print basic stats about the releases."""
-    total_episodes = release_dates.attrs.get("total_episodes") or len(release_dates)
-    if total_episodes == len(release_dates):
+    total_episodes = episode_info.attrs.get("total_episodes") or len(episode_info)
+    if total_episodes == len(episode_info):
         click.echo(f"Total episodes: {total_episodes}")
     else:
         click.echo(
             f"Total episodes: {total_episodes} "
-            f"(only retrieved last {len(release_dates)})",
+            f"(only retrieved last {len(episode_info)})",
         )
 
-    click.echo(f"First retrieved episode:  {release_dates.iloc[0]:%x}")
-    click.echo(f"Last retrieved episodee:  {release_dates.iloc[-1]:%x}")
+    click.echo(f"First retrieved episode:  {episode_info['release_date'].iloc[0]:%x}")
+    click.echo(f"Last retrieved episodee:  {episode_info['release_date'].iloc[-1]:%x}")
 
     click.echo("")
 
 
-def avg_interval(release_dates: pd.Series) -> None:
+def avg_interval(episode_info: pd.DataFrame) -> None:
     """Print the average days between releases."""
-    interval_days = release_dates.diff().dt.days
+    interval_days = episode_info["release_date"].diff().dt.days
     click.echo(f"Avg. interval: {interval_days.mean():.2f} days")
 
     click.echo("")
 
 
-def weekday_histogram(release_dates: pd.Series) -> None:
+def weekday_histogram(episode_info: pd.DataFrame) -> None:
     """Show stats on which weekday new episodes are released."""
+    release_dates = episode_info["release_date"]
     weekdays = release_dates.groupby(release_dates.dt.weekday).nunique()
 
     click.echo("Release days:")

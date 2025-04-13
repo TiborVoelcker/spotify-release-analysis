@@ -8,7 +8,7 @@ from spotify_release_calendar.analysis import (
     basic_stats,
     weekday_histogram,
 )
-from spotify_release_calendar.api import get_show_release_dates, search_show
+from spotify_release_calendar.api import get_episode_info, search_show
 
 
 @click.command()
@@ -29,11 +29,11 @@ def cli(last_n: int, query: str) -> None:
         wrap_lines=False,
     ).ask()
 
-    release_dates = get_show_release_dates(show_id, last_n=last_n)
+    episode_info = get_episode_info(show_id, last_n=last_n)
 
-    basic_stats(release_dates)
-    avg_interval(release_dates)
-    weekday_histogram(release_dates)
+    basic_stats(episode_info)
+    avg_interval(episode_info)
+    weekday_histogram(episode_info)
 
 
 if __name__ == "__main__":

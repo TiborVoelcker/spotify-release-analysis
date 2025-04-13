@@ -90,28 +90,35 @@ def search_show(query: str) -> pd.DataFrame:
     return pd.DataFrame(shows, columns=["name", "value"])
 
 
-def get_show_release_dates(show_id: str, *, last_n: int | None = None) -> pd.Series:
+def get_episode_info(show_id: str, *, last_n: int | None = None) -> pd.DataFrame:
     """Get release dates for a show."""
     params = {"limit": const.API_MAX_LIMIT}
     resp_data = _api_client.get(f"/shows/{show_id}/episodes", params=params).json()
 
     total = resp_data["total"]
 
-    release_dates = []
+    episode_info = []
     while True:
-        release_dates += [
-            episode["release_date"] for episode in resp_data["items"] if episode
+        episode_info += [
+            {
+                "release_date": episode["release_date"],
+                "duration": episode["duration_ms"],
+            }
+            for episode in resp_data["items"]
+            if episode
         ]
 
-        if not resp_data["next"] or (last_n and len(release_dates) >= last_n):
-            release_dates = release_dates[:last_n]
+        if not resp_data["next"] or (last_n and len(episode_info) >= last_n):
+            episode_info = episode_info[:last_n]
             break
 
         resp_data = _api_client.get(resp_data["next"]).json()
 
-    release_dates = pd.to_datetime(release_dates).sort_values()
-    release_dates = pd.Series(release_dates)
+    episode_info = pd.DataFrame(episode_info)
+    episode_info["release_date"] = pd.to_datetime(episode_info["release_date"])
+    episode_info["duration"] = pd.to_timedelta(episode_info["duration"], unit="ms")
+    episode_info = episode_info.sort_values("release_date").reset_index(drop=True)
 
-    release_dates.attrs.update(total_episodes=total)
+    episode_info.attrs.update(total_episodes=total)
 
-    return release_dates
+    return episode_info
