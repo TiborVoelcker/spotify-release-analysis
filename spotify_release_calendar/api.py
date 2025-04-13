@@ -97,7 +97,9 @@ def get_show_release_dates(show_id: str) -> pd.Series:
 
     release_dates = []
     while resp_data["next"]:
-        release_dates += [episode["release_date"] for episode in resp_data["items"]]
+        release_dates += [
+            episode["release_date"] for episode in resp_data["items"] if episode
+        ]
 
         resp_data = _api_client.get(resp_data["next"]).json()
 
