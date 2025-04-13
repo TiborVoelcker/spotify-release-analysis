@@ -23,7 +23,7 @@ def avg_interval(release_dates: pd.Series) -> None:
     click.echo("")
 
 
-def weekdays(release_dates: pd.Series) -> None:
+def weekday_histogram(release_dates: pd.Series) -> None:
     """Show stats on which weekday new episodes are released."""
     weekdays = release_dates.groupby(release_dates.dt.weekday).nunique()
 
