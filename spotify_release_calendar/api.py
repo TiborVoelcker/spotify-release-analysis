@@ -90,16 +90,20 @@ def search_show(query: str) -> pd.DataFrame:
     return pd.DataFrame(shows, columns=["name", "value"])
 
 
-def get_show_release_dates(show_id: str) -> pd.Series:
+def get_show_release_dates(show_id: str, *, last_n: int | None = None) -> pd.Series:
     """Get release dates for a show."""
     params = {"limit": const.API_MAX_LIMIT}
     resp_data = _api_client.get(f"/shows/{show_id}/episodes", params=params).json()
 
     release_dates = []
-    while resp_data["next"]:
+    while True:
         release_dates += [
             episode["release_date"] for episode in resp_data["items"] if episode
         ]
+
+        if not resp_data["next"] or (last_n and len(release_dates) >= last_n):
+            release_dates = release_dates[:last_n]
+            break
 
         resp_data = _api_client.get(resp_data["next"]).json()
 

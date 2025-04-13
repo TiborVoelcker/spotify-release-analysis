@@ -12,8 +12,9 @@ from spotify_release_calendar.api import get_show_release_dates, search_show
 
 
 @click.command()
+@click.option("--last_n", help="Only consider the last N episodes.", type=int)
 @click.argument("query", required=False, nargs=-1)
-def cli(query: str) -> None:
+def cli(last_n: int, query: str) -> None:
     """Analyze the release dates of a Spotify show."""
     query = " ".join(query)
 
@@ -28,7 +29,7 @@ def cli(query: str) -> None:
         wrap_lines=False,
     ).ask()
 
-    release_dates = get_show_release_dates(show_id)
+    release_dates = get_show_release_dates(show_id, last_n=last_n)
 
     basic_stats(release_dates)
     avg_interval(release_dates)
