@@ -18,8 +18,11 @@ def basic_stats(episode_info: pd.DataFrame) -> None:
             f"(only retrieved last {len(episode_info)})",
         )
 
-    click.echo(f"First retrieved episode:  {episode_info['release_date'].iloc[0]:%x}")
-    click.echo(f"Last retrieved episodee:  {episode_info['release_date'].iloc[-1]:%x}")
+    first_episode_str = humanize.naturaldate(episode_info["release_date"].iloc[0])
+    click.echo("First retrieved episode: " + first_episode_str)
+
+    last_episode_str = humanize.naturaldate(episode_info["release_date"].iloc[-1])
+    click.echo("Last retrieved episodee: " + last_episode_str)
 
     duration_str = humanize.precisedelta(episode_info["duration"].mean())
     click.echo("Avg. duration: " + duration_str)

@@ -91,7 +91,7 @@ def search_show(query: str) -> pd.DataFrame:
 
 
 def get_episode_info(show_id: str, *, last_n: int | None = None) -> pd.DataFrame:
-    """Get release dates for a show."""
+    """Get infos about each episode for a show."""
     params = {"limit": const.API_MAX_LIMIT}
     resp_data = _api_client.get(f"/shows/{show_id}/episodes", params=params).json()
 
