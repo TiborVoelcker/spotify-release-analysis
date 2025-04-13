@@ -28,13 +28,17 @@ def weekdays(release_dates: pd.Series) -> None:
     weekdays = release_dates.groupby(release_dates.dt.weekday).nunique()
 
     click.echo("Release days:")
-    for day, freq in weekdays.sort_index().items():
+    for day, count in weekdays.sort_index().items():
         day_name = const.WEEKDAYS[day] + ":"
-        bar = "█" * round(freq / weekdays.max() * const.LINE_LENGTH)
+        freq = count / weekdays.sum()
+        max_freq = weekdays.max() / weekdays.sum()
+        bar = "█" * round(freq / max_freq * const.LINE_LENGTH)
 
+        max_count_len = len(str(weekdays.max()))
         click.echo(
             f" {day_name:{const.MAX_DAY_LENGTH + 1}} "
-            f"{bar:{const.LINE_LENGTH}} {freq:5.1%}",
+            f"{bar:{const.LINE_LENGTH}} "
+            f"{freq:5.1%} ({count:{max_count_len}})",
         )
 
     click.echo("")
