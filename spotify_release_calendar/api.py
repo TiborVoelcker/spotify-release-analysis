@@ -5,6 +5,7 @@ import httpx
 import pandas as pd
 
 from . import const
+from .error import ApiError
 
 
 def _get_client_secrets() -> tuple[str, str]:
@@ -79,7 +80,11 @@ def search_show(query: str) -> pd.DataFrame:
         "query": query,
         "type": "show",
     }
-    resp_data = _api_client.get("/search", params=params).json()
+    response = _api_client.get("/search", params=params)
+    if response.is_error:
+        raise ApiError(response)
+
+    resp_data = response.json()
 
     shows = [(show["name"], show["id"]) for show in resp_data["shows"]["items"]]
     return pd.DataFrame(shows, columns=["name", "value"])
