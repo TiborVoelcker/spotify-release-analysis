@@ -1,0 +1,34 @@
+"""Defines the main CLI application."""
+
+import click
+import questionary
+
+from spotify_release_calendar.analysis import avg_interval, weekdays
+from spotify_release_calendar.api import get_show_release_dates, search_show
+
+
+@click.command()
+@click.argument("query", required=False, nargs=-1)
+def cli(query: str) -> None:
+    """Analyze the release dates of a Spotify show."""
+    query = " ".join(query)
+
+    if not query:
+        query = questionary.text("Name of the show:").ask()
+
+    shows = search_show(query)
+
+    show_id = questionary.select(
+        "Select the show:",
+        choices=shows.to_dict("records"),
+        wrap_lines=False,
+    ).ask()
+
+    release_dates = get_show_release_dates(show_id)
+
+    avg_interval(release_dates)
+    weekdays(release_dates)
+
+
+if __name__ == "__main__":
+    cli()

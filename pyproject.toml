@@ -1,0 +1,37 @@
+[project]
+name = "spotify-release-calendar"
+version = "0.1.0"
+description = "Find out when your favorite podcast normally releases new episodes."
+authors = [
+    {name = "Tibor V."}
+]
+readme = "README.md"
+requires-python = ">=3.13,<4.0"
+dependencies = [
+    "httpx (>=0.28.1,<0.29.0)",
+    "python-dotenv (>=1.1.0,<2.0.0)",
+    "httpx-auth (>=0.23.1,<0.24.0)",
+    "pandas (>=2.2.3,<3.0.0)",
+    "matplotlib (>=3.10.1,<4.0.0)",
+    "pyqt6 (>=6.9.0,<7.0.0)",
+    "click (>=8.1.8,<9.0.0)",
+    "questionary (>=2.1.0,<3.0.0)",
+]
+
+[project.scripts]
+spotify-release-calendar = 'spotify_release_calendar:cli'
+
+
+[tool.poetry]
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.11.5"
+mypy = "^1.15.0"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["S105", "RET504", "ANN204"]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
