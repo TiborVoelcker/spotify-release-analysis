@@ -16,6 +16,7 @@ dependencies = [
     "pyqt6 (>=6.9.0,<7.0.0)",
     "click (>=8.1.8,<9.0.0)",
     "questionary (>=2.1.0,<3.0.0)",
+    "humanize (>=4.12.2,<5.0.0)",
 ]
 
 [project.scripts]

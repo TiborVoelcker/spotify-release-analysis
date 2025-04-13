@@ -1,6 +1,7 @@
 """Analyze the release dates of a show and print the results."""
 
 import click
+import humanize
 import pandas as pd
 
 from . import const
@@ -19,6 +20,9 @@ def basic_stats(episode_info: pd.DataFrame) -> None:
 
     click.echo(f"First retrieved episode:  {episode_info['release_date'].iloc[0]:%x}")
     click.echo(f"Last retrieved episodee:  {episode_info['release_date'].iloc[-1]:%x}")
+
+    duration_str = humanize.precisedelta(episode_info["duration"].mean())
+    click.echo("Avg. duration: " + duration_str)
 
     click.echo("")
 

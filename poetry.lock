@@ -303,6 +303,21 @@ httpx = "==0.28.*"
 testing = ["pyjwt (==2.*)", "pytest-asyncio (==0.25.*)", "pytest-cov (==6.*)", "pytest_httpx (==0.35.*)", "time-machine (==2.*)"]
 
 [[package]]
+name = "humanize"
+version = "4.12.2"
+description = "Python humanize utilities"
+optional = false
+python-versions = ">=3.9"
+groups = ["main"]
+files = [
+    {file = "humanize-4.12.2-py3-none-any.whl", hash = "sha256:e4e44dced598b7e03487f3b1c6fd5b1146c30ea55a110e71d5d4bca3e094259e"},
+    {file = "humanize-4.12.2.tar.gz", hash = "sha256:ce0715740e9caacc982bb89098182cf8ded3552693a433311c6a4ce6f4e12a2c"},
+]
+
+[package.extras]
+tests = ["freezegun", "pytest", "pytest-cov"]
+
+[[package]]
 name = "idna"
 version = "3.10"
 description = "Internationalized Domain Names in Applications (IDNA)"
@@ -1038,4 +1053,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<4.0"
-content-hash = "fa0359076e547c5985054399c7d5efbb8017d93ddd371ea5ba9c6d7504b31195"
+content-hash = "1ea19e248839450cbfb17159068204b5ef32870796788adadb22da56dc2d1f7c"
