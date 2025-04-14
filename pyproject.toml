@@ -1,5 +1,5 @@
 [project]
-name = "spotify-release-calendar"
+name = "spotify-release-analysis"
 version = "0.1.0"
 description = "Find out when your favorite podcast normally releases new episodes."
 authors = [
@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.scripts]
-spotify-release-calendar = 'spotify_release_calendar:cli'
+spotify-release-analysis = 'spotify_release_analysis:cli'
 
 
 [tool.poetry]

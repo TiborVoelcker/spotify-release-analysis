@@ -3,12 +3,12 @@
 import click
 import questionary
 
-from spotify_release_calendar.analysis import (
+from spotify_release_analysis.analysis import (
     avg_interval,
     basic_stats,
     weekday_histogram,
 )
-from spotify_release_calendar.api import get_episode_info, search_show
+from spotify_release_analysis.api import get_episode_info, search_show
 
 
 @click.command()
