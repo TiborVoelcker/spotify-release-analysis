@@ -7,35 +7,68 @@ import pandas as pd
 from . import const
 
 
+def _print_section(
+    heading: str,
+    items: str | list[str],
+    item_labels: list[str] | None = None,
+) -> None:
+    if isinstance(items, str):
+        items = [items]
+
+    if not item_labels:
+        item_labels = [""] * len(items)
+    else:
+        item_labels = [label + ": " for label in item_labels]
+
+    click.secho(heading, bold=True)
+
+    for label, item in zip(item_labels, items, strict=False):
+        click.echo(
+            " {label:{longest_item_label}}{item}".format(
+                label=label,
+                longest_item_label=max(len(label) for label in item_labels),
+                item=item,
+            ),
+        )
+
+    click.echo("")
+
+
 def basic_stats(episode_info: pd.DataFrame) -> None:
     """Print basic stats about the releases."""
     total_episodes = episode_info.attrs.get("total_episodes") or len(episode_info)
-    if total_episodes == len(episode_info):
-        click.echo(f"Total episodes: {total_episodes}")
-    else:
-        click.echo(
-            f"Total episodes: {total_episodes} "
-            f"(only retrieved last {len(episode_info)})",
-        )
 
-    first_episode_str = humanize.naturaldate(episode_info["release_date"].iloc[0])
-    click.echo("First retrieved episode: " + first_episode_str)
+    _print_section(
+        "Total episodes",
+        str(total_episodes)
+        + (
+            click.style(f" (only retrieved last {len(episode_info)})", dim=True)
+            if total_episodes != len(episode_info)
+            else ""
+        ),
+    )
 
-    last_episode_str = humanize.naturaldate(episode_info["release_date"].iloc[-1])
-    click.echo("Last retrieved episodee: " + last_episode_str)
+    _print_section(
+        "Retrieved episodes",
+        [
+            humanize.naturaldate(episode_info["release_date"].iloc[0]),
+            humanize.naturaldate(episode_info["release_date"].iloc[-1]),
+        ],
+        ["First", "Last"],
+    )
 
-    duration_str = humanize.precisedelta(episode_info["duration"].mean())
-    click.echo("Avg. duration: " + duration_str)
-
-    click.echo("")
+    _print_section(
+        "Avg. duration",
+        humanize.precisedelta(episode_info["duration"].mean()),
+    )
 
 
 def avg_interval(episode_info: pd.DataFrame) -> None:
     """Print the average days between releases."""
-    interval_days = episode_info["release_date"].diff().dt.days
-    click.echo(f"Avg. interval: {interval_days.mean():.2f} days")
-
-    click.echo("")
+    _print_section(
+        "Avg. interval",
+        humanize.precisedelta(episode_info["release_date"].diff().mean()),
+    )
 
 
 def weekday_histogram(episode_info: pd.DataFrame) -> None:
@@ -43,18 +76,18 @@ def weekday_histogram(episode_info: pd.DataFrame) -> None:
     release_dates = episode_info["release_date"]
     weekdays = release_dates.groupby(release_dates.dt.weekday).nunique()
 
-    click.echo("Release days:")
-    for day, count in weekdays.sort_index().items():
-        day_name = const.WEEKDAYS[day] + ":"
+    items = []
+    for count in weekdays.sort_index():
         freq = count / weekdays.sum()
         max_freq = weekdays.max() / weekdays.sum()
         bar = "█" * round(freq / max_freq * const.LINE_LENGTH)
 
         max_count_len = len(str(weekdays.max()))
-        click.echo(
-            f" {day_name:{const.MAX_DAY_LENGTH + 1}} "
-            f"{bar:{const.LINE_LENGTH}} "
-            f"{freq:5.1%} ({count:{max_count_len}})",
+        items.append(
+            f"{freq:5.1%} "
+            + click.style(f"({count:{max_count_len}})", dim=True)
+            + " │"
+            + click.style(bar, fg="blue"),
         )
 
-    click.echo("")
+    _print_section("Release days", items, const.WEEKDAYS)
