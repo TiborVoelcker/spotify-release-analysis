@@ -15,7 +15,10 @@ from spotify_release_calendar.api import get_episode_info, search_show
 @click.option("--last_n", help="Only consider the last N episodes.", type=int)
 @click.argument("query", required=False, nargs=-1)
 def cli(last_n: int, query: str) -> None:
-    """Analyze the release dates of a Spotify show."""
+    """Analyze the release dates of a Spotify show.
+
+    [QUERY] is the search query to search for a show.
+    """
     query = " ".join(query)
 
     if not query:
