@@ -1,5 +1,6 @@
 """Handles interface to the Spotify API."""
 
+import click
 import dotenv
 import httpx
 import pandas as pd
@@ -98,21 +99,33 @@ def get_episode_info(show_id: str, *, last_n: int | None = None) -> pd.DataFrame
     total = resp_data["total"]
 
     episode_info = []
-    while True:
-        episode_info += [
-            {
-                "release_date": episode["release_date"],
-                "duration": episode["duration_ms"],
-            }
-            for episode in resp_data["items"]
-            if episode
-        ]
+    with click.progressbar(
+        length=last_n or total,
+        label=click.style(". ", fg="blue") + "Retrieving episodes...",
+        fill_char=click.style("█", fg="blue"),
+        empty_char=" ",
+        bar_template="%(label)s │%(bar)s│  %(info)s",
+        width=const.LINE_LENGTH,
+    ) as bar:
+        while True:
+            episode_info += [
+                {
+                    "release_date": episode["release_date"],
+                    "duration": episode["duration_ms"],
+                }
+                for episode in resp_data["items"]
+                if episode
+            ]
 
-        if not resp_data["next"] or (last_n and len(episode_info) >= last_n):
-            episode_info = episode_info[:last_n]
-            break
+            bar.update(len(episode_info))
 
-        resp_data = _api_client.get(resp_data["next"]).json()
+            if not resp_data["next"] or (last_n and len(episode_info) >= last_n):
+                episode_info = episode_info[:last_n]
+                break
+
+            resp_data = _api_client.get(resp_data["next"]).json()
+
+    click.echo("")
 
     episode_info = pd.DataFrame(episode_info)
     episode_info["release_date"] = pd.to_datetime(episode_info["release_date"])
