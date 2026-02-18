@@ -6,7 +6,7 @@ import httpx
 import pandas as pd
 
 from . import const
-from .error import ApiError
+from .error import ApiError, CredentialsMissingError
 
 
 def _get_client_secrets() -> tuple[str, str]:
@@ -69,6 +69,9 @@ def _get_auth(client: httpx.Client) -> httpx.Auth:
         auth=auth,
         data={"grant_type": "client_credentials"},
     )
+
+    if not token.is_success:
+        raise ApiError(token)
 
     return BearerAuth(token.json()["access_token"])
 

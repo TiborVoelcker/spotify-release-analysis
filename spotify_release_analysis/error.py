@@ -16,7 +16,10 @@ class ApiError(click.ClickException):
         with contextlib.suppress(ValueError):
             resp_data = response.json()
             error = resp_data.get("error", {})
-            message = error.get("message", message)
+            if isinstance(error, str):
+                message = error
+            elif isinstance(error, dict):
+                message = error.get("message", message)
 
         super().__init__(message)
 
