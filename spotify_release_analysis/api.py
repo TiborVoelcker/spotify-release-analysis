@@ -13,8 +13,12 @@ def _get_client_secrets() -> tuple[str, str]:
     """Get client secrets from a .env file."""
     env_values = dotenv.dotenv_values(const.ENV_FILE, verbose=True)
 
-    client_id = env_values["API_CLIENT_ID"]
-    client_secret = env_values["API_SECRET"]
+    try:
+        client_id = env_values["API_CLIENT_ID"]
+        client_secret = env_values["API_SECRET"]
+    except KeyError as e:
+        raise CredentialsMissingError(e.args[0]) from e
+
 
     return client_id, client_secret
 

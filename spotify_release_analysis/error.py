@@ -23,3 +23,21 @@ class ApiError(click.ClickException):
     def format_message(self) -> str:
         """Format the error message."""
         return click.style(self.message, fg="red")
+
+
+class CredentialsMissingError(click.ClickException):
+    """Error raised when required credentials are missing."""
+
+    def __init__(self, missing_key: str) -> None:
+        """Initialize the exception with a missing key."""
+        message = (
+            f"Missing environment variable: {missing_key}\n"
+            "Please provide an .env file with the Spotify API credentials"
+            "(API_CLIENT_ID and API_SECRET)."
+        )
+
+        super().__init__(message)
+
+    def format_message(self) -> str:
+        """Format the error message."""
+        return click.style(self.message, fg="red")
